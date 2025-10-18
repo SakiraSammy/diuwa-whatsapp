@@ -1,0 +1,35 @@
+{
+  "sessionId": "wa-syed-174e8b2b",
+  "createdAt": "2025-09-13T21:04:23.529Z",
+  "secret": "4917228cb5a8fb12558f5b1038e46a57370b12f9641940a54def745127aee2f7",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.10653.150 Safari/537.36",
+  "lastActivity": "2025-09-13T21:48:31.222Z",
+  "browserInitialized": true,
+  "lastHeartbeat": "2025-09-13T21:48:31.221Z",
+  "isConnected": false,
+  "qrCodeStatus": "not_needed",
+  "lastMessageSent": "2025-09-13T21:28:13.726Z",
+  "totalMessagesSent": 2,
+  "messageHistory": [
+    {
+      "phoneNumber": "+8801723688320",
+      "message": "test final ",
+      "timestamp": "2025-09-13T21:08:15.190Z",
+      "status": "sent"
+    },
+    {
+      "phoneNumber": "+8801723688320 ",
+      "message": "test 1 2  3...",
+      "timestamp": "2025-09-13T21:15:47.823Z",
+      "status": "failed",
+      "error": "Navigation timeout of 30000 ms exceeded"
+    },
+    {
+      "phoneNumber": "+8801723688320",
+      "message": "test 1 2 3...",
+      "timestamp": "2025-09-13T21:28:13.726Z",
+      "status": "sent"
+    }
+  ],
+  "totalMessagesFailed": 1
+}

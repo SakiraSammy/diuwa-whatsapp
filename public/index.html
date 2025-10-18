@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Bulk API Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            /* WhatsApp-inspired greenish color palette */
+            --primary-gradient: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            --secondary-gradient: linear-gradient(135deg, #34ce57 0%, #00a884 100%);
+            --success-gradient: linear-gradient(135deg, #00d09c 0%, #55efc4 100%);
+            --warning-gradient: linear-gradient(135deg, #fdcb6e 0%, #f39c12 100%);
+            --danger-gradient: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            
+            /* Background - warmer dark tone to reduce eye strain */
+            --dark-bg: #1a1a2e;
+            --dark-bg-secondary: #16213e;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-bg-hover: rgba(255, 255, 255, 0.12);
+            
+            /* High contrast text for readability */
+            --text-primary: #f8f9fa;
+            --text-secondary: #ced4da;
+            --text-tertiary: #9ca3af;
+            --text-muted: #6c757d;
+            
+            /* Improved borders and shadows */
+            --border-color: rgba(255, 255, 255, 0.15);
+            --border-color-hover: rgba(255, 255, 255, 0.25);
+            --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.2);
+            --shadow-medium: 0 15px 35px rgba(0, 0, 0, 0.25);
+            --shadow-strong: 0 20px 45px rgba(0, 0, 0, 0.3);
+            
+            /* Status colors with better contrast */
+            --status-online: #00b894;
+            --status-offline: #e17055;
+            --status-pending: #fdcb6e;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            
+            /* Better text rendering for long reading sessions */
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-feature-settings: 'kern' 1, 'liga' 1;
+            line-height: 1.6;
+        }
+        
+        /* Dynamic lighting background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at var(--light1-x, 20%) var(--light1-y, 30%), rgba(37, 211, 102, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at var(--light2-x, 80%) var(--light2-y, 70%), rgba(18, 140, 126, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at var(--light3-x, 50%) var(--light3-y, 50%), rgba(0, 168, 132, 0.12) 0%, transparent 60%),
+                radial-gradient(circle at var(--light4-x, 10%) var(--light4-y, 80%), rgba(52, 206, 87, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at var(--light5-x, 90%) var(--light5-y, 20%), rgba(0, 208, 156, 0.08) 0%, transparent 45%);
+            animation: dynamicLighting 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -2;
+        }
+        
+        /* Floating light orbs */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 15% 25%, rgba(37, 211, 102, 0.05) 0%, transparent 30%),
+                radial-gradient(circle at 85% 75%, rgba(18, 140, 126, 0.05) 0%, transparent 30%),
+                radial-gradient(circle at 45% 15%, rgba(0, 168, 132, 0.04) 0%, transparent 25%),
+                radial-gradient(circle at 75% 45%, rgba(52, 206, 87, 0.04) 0%, transparent 25%),
+                radial-gradient(circle at 25% 85%, rgba(0, 208, 156, 0.03) 0%, transparent 20%);
+            animation: floatingOrbs 25s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        @keyframes dynamicLighting {
+            0% {
+                --light1-x: 20%; --light1-y: 30%;
+                --light2-x: 80%; --light2-y: 70%;
+                --light3-x: 50%; --light3-y: 50%;
+                --light4-x: 10%; --light4-y: 80%;
+                --light5-x: 90%; --light5-y: 20%;
+            }
+            25% {
+                --light1-x: 30%; --light1-y: 20%;
+                --light2-x: 70%; --light2-y: 80%;
+                --light3-x: 40%; --light3-y: 60%;
+                --light4-x: 20%; --light4-y: 70%;
+                --light5-x: 80%; --light5-y: 30%;
+            }
+            50% {
+                --light1-x: 25%; --light1-y: 40%;
+                --light2-x: 75%; --light2-y: 60%;
+                --light3-x: 60%; --light3-y: 40%;
+                --light4-x: 15%; --light4-y: 85%;
+                --light5-x: 85%; --light5-y: 15%;
+            }
+            75% {
+                --light1-x: 15%; --light1-y: 35%;
+                --light2-x: 85%; --light2-y: 65%;
+                --light3-x: 45%; --light3-y: 55%;
+                --light4-x: 5%; --light4-y: 75%;
+                --light5-x: 95%; --light5-y: 25%;
+            }
+            100% {
+                --light1-x: 20%; --light1-y: 30%;
+                --light2-x: 80%; --light2-y: 70%;
+                --light3-x: 50%; --light3-y: 50%;
+                --light4-x: 10%; --light4-y: 80%;
+                --light5-x: 90%; --light5-y: 20%;
+            }
+        }
+        
+        @keyframes floatingOrbs {
+            0% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(120deg); }
+            66% { transform: translateY(10px) rotate(240deg); }
+            100% { transform: translateY(0px) rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px 20px;
+        }
+
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header .music-visualizer {
+            top: 80%;
+            opacity: 0.05;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header h1 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+            line-height: 1.1;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.0em;
+            font-weight: 400;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        .login-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .login-section h2 {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+        }
+
+        .dashboard {
+            display: none;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+        }
+
+        .sidebar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-soft);
+            height: fit-content;
+        }
+
+        .main-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.95em;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-primary);
+            backdrop-filter: blur(15px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            line-height: 1.4;
+        }
+        
+        .input-group input::placeholder,
+        .input-group textarea::placeholder {
+            color: var(--text-tertiary);
+            opacity: 0.8;
+        }
+
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+            outline: none;
+            border-color: rgba(108, 92, 231, 0.7);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 
+                0 0 0 3px rgba(108, 92, 231, 0.15),
+                0 0 20px rgba(108, 92, 231, 0.1),
+                inset 0 1px 3px rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px) scale(1.01);
+        }
+        
+        .input-group input:hover, .input-group textarea:hover, .input-group select:hover {
+            border-color: var(--border-color-hover);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn {
+            background: var(--primary-gradient);
+            color: var(--text-primary);
+            padding: 18px 32px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            margin-top: 16px;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.3px;
+            line-height: 1.4;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 10px 30px rgba(108, 92, 231, 0.4),
+                0 0 20px rgba(108, 92, 231, 0.2);
+            filter: brightness(1.1);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary-gradient);
+        }
+        
+        .btn-success {
+            background: var(--success-gradient);
+        }
+
+        .btn-warning {
+            background: var(--warning-gradient);
+        }
+
+        .session-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .session-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--success-gradient);
+            transition: width 0.3s ease;
+        }
+
+        .session-card.connected {
+            border-color: rgba(37, 211, 102, 0.4);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.15);
+        }
+        
+        .session-card.connected::before {
+            background: var(--success-gradient);
+        }
+
+        .session-card.disconnected {
+            border-color: rgba(225, 112, 85, 0.4);
+            box-shadow: 0 8px 25px rgba(225, 112, 85, 0.15);
+        }
+        
+        .session-card.disconnected::before {
+            background: var(--danger-gradient);
+        }
+        
+        .session-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .session-card.connected:hover {
+            box-shadow: 0 15px 35px rgba(37, 211, 102, 0.25);
+        }
+        
+        .session-card.disconnected:hover {
+            box-shadow: 0 15px 35px rgba(225, 112, 85, 0.25);
+        }
+        
+        .session-card:hover::before {
+            width: 8px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-connected {
+            background: rgba(0, 184, 148, 0.15);
+            color: #00b894;
+            border: 1px solid rgba(0, 184, 148, 0.25);
+        }
+
+        .status-disconnected {
+            background: rgba(225, 112, 85, 0.15);
+            color: #e17055;
+            border: 1px solid rgba(225, 112, 85, 0.25);
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-code img {
+            max-width: 200px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+        }
+
+        .message-history {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .message-item {
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid var(--success-gradient);
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+        
+        .message-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .message-item .meta {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .message-item .content {
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .send-section {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            margin: 16px 0;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 1.5;
+            backdrop-filter: blur(10px);
+        }
+        
+        .alert-success {
+            background: rgba(0, 184, 148, 0.15);
+            color: #00b894;
+            border: 1px solid rgba(0, 184, 148, 0.25);
+        }
+
+        .alert-error {
+            background: rgba(225, 112, 85, 0.15);
+            color: #e17055;
+            border: 1px solid rgba(225, 112, 85, 0.25);
+        }
+        
+        .alert-warning {
+            background: rgba(253, 203, 110, 0.15);
+            color: #fdcb6e;
+            border: 1px solid rgba(253, 203, 110, 0.25);
+        }
+        
+        .alert-info {
+            background: rgba(116, 185, 255, 0.15);
+            color: #74b9ff;
+            border: 1px solid rgba(116, 185, 255, 0.25);
+        }
+
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 6px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-secondary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .tab-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .tab-button.active {
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .tab-button.active::before {
+            opacity: 1;
+        }
+        
+        .tab-button:hover {
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success-gradient);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(45deg, rgba(255,255,255,.2) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.2) 50%, rgba(255,255,255,.2) 75%, transparent 75%, transparent);
+            background-size: 30px 30px;
+            animation: progress-animation 1s linear infinite;
+        }
+        
+        @keyframes progress-animation {
+            0% { background-position: 0 0; }
+            100% { background-position: 30px 30px; }
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+
+        .delivery-status {
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 8px 0;
+            font-weight: 500;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+            line-height: 1.4;
+        }
+
+        .status-sending {
+            background: rgba(253, 203, 110, 0.15);
+            color: #fdcb6e;
+            border: 1px solid rgba(253, 203, 110, 0.25);
+        }
+
+        .status-delivered {
+            background: rgba(0, 184, 148, 0.15);
+            color: #00b894;
+            border: 1px solid rgba(0, 184, 148, 0.25);
+        }
+
+        .status-failed {
+            background: rgba(225, 112, 85, 0.15);
+            color: #e17055;
+            border: 1px solid rgba(225, 112, 85, 0.25);
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #25D366;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Terminal-style message history */
+        .terminal-history {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            color: #2ecc71; /* Softer green for better readability */
+            font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Consolas', monospace;
+            font-size: 13px;
+            font-weight: 400;
+            padding: 24px;
+            border-radius: 16px;
+            max-height: 380px;
+            overflow-y: auto;
+            border: 1px solid rgba(46, 204, 113, 0.25);
+            box-shadow: 
+                inset 0 0 20px rgba(46, 204, 113, 0.08),
+                var(--shadow-soft);
+            position: relative;
+            line-height: 1.6;
+        }
+        
+        .terminal-history::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00ff00, transparent);
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .terminal-prompt {
+            color: #00ff00;
+            margin-bottom: 5px;
+        }
+        
+        .terminal-line {
+            margin-bottom: 3px;
+            word-wrap: break-word;
+        }
+        
+        .terminal-timestamp {
+            color: #95a5a6;
+            font-weight: 500;
+        }
+        
+        .terminal-number {
+            color: #3498db;
+            font-weight: 600;
+        }
+        
+        .terminal-status {
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+        
+        .terminal-status.delivered {
+            color: #27ae60;
+            background: rgba(39, 174, 96, 0.15);
+        }
+        
+        .terminal-status.sent {
+            color: #f39c12;
+            background: rgba(243, 156, 18, 0.15);
+        }
+        
+        .terminal-status.failed {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.15);
+        }
+        
+        .terminal-message {
+            color: #ecf0f1;
+            margin-left: 12px;
+            font-style: normal;
+            opacity: 0.95;
+        }
+        
+        .terminal-error {
+            color: #e74c3c;
+            margin-left: 12px;
+            background: rgba(231, 76, 60, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        /* Music-type visualizer bars */
+        .music-visualizer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        
+        .visualizer-bar {
+            width: 4px;
+            background: linear-gradient(to top, var(--primary-gradient));
+            border-radius: 2px;
+            animation: musicPulse var(--duration, 1s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+        
+        @keyframes musicPulse {
+            0%, 100% { height: 10px; opacity: 0.3; }
+            50% { height: var(--height, 40px); opacity: 0.8; }
+        }
+        
+        /* Floating elements with music rhythm */
+        .floating-element {
+            animation: 
+                float 6s ease-in-out infinite,
+                musicFloat 2s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+        
+        @keyframes musicFloat {
+            0%, 100% { box-shadow: 0 0 20px rgba(108, 92, 231, 0.2); }
+            25% { box-shadow: 0 0 30px rgba(253, 121, 168, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(0, 206, 201, 0.25); }
+            75% { box-shadow: 0 0 35px rgba(116, 185, 255, 0.3); }
+        }
+        
+        /* Pulsing light effects */
+        .pulse-light {
+            position: relative;
+            overflow: visible;
+        }
+        
+        .pulse-light::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            background: radial-gradient(circle, rgba(108, 92, 231, 0.1) 0%, transparent 70%);
+            animation: pulseGlow 3s ease-in-out infinite;
+            z-index: -1;
+            border-radius: inherit;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { 
+                opacity: 0.5;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+        
+        /* Sound wave animation */
+        .sound-wave {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 30px;
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            opacity: 0.6;
+            z-index: 1000;
+        }
+        
+        .wave-bar {
+            width: 3px;
+            background: var(--success-gradient);
+            border-radius: 2px;
+            animation: waveAnimation var(--wave-duration, 0.8s) ease-in-out infinite;
+            animation-delay: var(--wave-delay, 0s);
+        }
+        
+        @keyframes waveAnimation {
+            0%, 100% { height: 5px; }
+            50% { height: var(--wave-height, 25px); }
+        }
+        
+        /* Enhanced glow effects with music rhythm */
+        .glow {
+            animation: 
+                glow 2s ease-in-out infinite alternate,
+                musicGlow 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            from { 
+                box-shadow: 
+                    0 0 20px rgba(108, 92, 231, 0.4),
+                    inset 0 0 20px rgba(108, 92, 231, 0.1);
+            }
+            to { 
+                box-shadow: 
+                    0 0 30px rgba(108, 92, 231, 0.6), 
+                    0 0 40px rgba(253, 121, 168, 0.4),
+                    inset 0 0 30px rgba(108, 92, 231, 0.2);
+            }
+        }
+        
+        @keyframes musicGlow {
+            0% { filter: brightness(1) saturate(1); }
+            25% { filter: brightness(1.1) saturate(1.2) hue-rotate(15deg); }
+            50% { filter: brightness(1.05) saturate(1.1) hue-rotate(0deg); }
+            75% { filter: brightness(1.15) saturate(1.3) hue-rotate(-15deg); }
+            100% { filter: brightness(1) saturate(1); }
+        }
+        
+        /* Particle effects */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            animation: particleFloat var(--particle-duration, 8s) linear infinite;
+            opacity: 0;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(0) scale(0);
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) translateX(10px) scale(1);
+            }
+            90% {
+                opacity: 1;
+                transform: translateY(10vh) translateX(-10px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(0vh) translateX(0) scale(0);
+            }
+        }
+        
+        /* Status indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse-dot 2s infinite;
+        }
+        
+        .status-online {
+            background: var(--success-gradient);
+        }
+        
+        .status-offline {
+            background: var(--secondary-gradient);
+        }
+        
+        @keyframes pulse-dot {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.1) 25%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.1) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-gradient);
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .container {
+                padding: 10px 15px;
+            }
+
+            .terminal-history {
+                font-size: 11px;
+                max-height: 250px;
+                padding: 15px;
+            }
+
+            .header {
+                padding: 15px 20px;
+                margin-bottom: 20px;
+            }
+
+            .header h1 {
+                font-size: 2.0em;
+            }
+
+            .header p {
+                font-size: 0.9em;
+            }
+
+            .tab-buttons {
+                padding: 4px;
+                margin-bottom: 15px;
+            }
+
+            .tab-button {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .sidebar, .main-content {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+                margin-bottom: 6px;
+            }
+
+            .header p {
+                font-size: 0.85em;
+            }
+
+            .login-section {
+                padding: 25px 20px;
+            }
+
+            .sidebar, .main-content {
+                padding: 18px;
+            }
+
+            .input-group {
+                margin-bottom: 15px;
+            }
+
+            .input-group input, .input-group textarea, .input-group select {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header pulse-light">
+            <h1>💬 WhatsApp Bulk API</h1>
+            <p>Next-gen WhatsApp automation for the digital generation ✨</p>
+            <div class="music-visualizer">
+                <div class="visualizer-bar" style="--duration: 0.8s; --delay: 0s; --height: 30px;"></div>
+                <div class="visualizer-bar" style="--duration: 1.2s; --delay: 0.1s; --height: 45px;"></div>
+                <div class="visualizer-bar" style="--duration: 0.9s; --delay: 0.2s; --height: 35px;"></div>
+                <div class="visualizer-bar" style="--duration: 1.1s; --delay: 0.3s; --height: 50px;"></div>
+                <div class="visualizer-bar" style="--duration: 0.7s; --delay: 0.4s; --height: 25px;"></div>
+                <div class="visualizer-bar" style="--duration: 1.3s; --delay: 0.5s; --height: 40px;"></div>
+                <div class="visualizer-bar" style="--duration: 0.85s; --delay: 0.6s; --height: 55px;"></div>
+                <div class="visualizer-bar" style="--duration: 1.0s; --delay: 0.7s; --height: 30px;"></div>
+            </div>
+        </div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section glow">
+            <h2>🔐 Welcome Back</h2>
+            <div class="input-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" placeholder="Enter username">
+            </div>
+            <div class="input-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" placeholder="Enter password">
+            </div>
+            <button class="btn floating-element pulse-light" onclick="login()">🚀 Launch Dashboard</button>
+            <div id="loginError" class="alert alert-error" style="display: none;"></div>
+           
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="input-group">
+                    <label for="sessionName">Session Name:</label>
+                    <input type="text" id="sessionName" placeholder="Enter session name">
+                </div>
+                <button class="btn btn-success floating-element" onclick="createSession()">✨ Create New Session</button>
+                
+                <div id="sessionsList">
+                    <h3 style="margin: 30px 0 15px 0;">Active Sessions</h3>
+                </div>
+
+                <!-- QR Code Display Section -->
+                <div id="qrCodeSection" style="margin-top: 30px; display: none;">
+                    <h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 15px;">📱 QR Code</h4>
+                    <div id="qrContainer" class="qr-code" style="text-align: center; padding: 20px; background: var(--glass-bg); border-radius: 16px; border: 1px solid var(--border-color);">
+                        <p>Loading QR Code...</p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="dashboard.hideQRCode()" style="margin-top: 15px; font-size: 12px;">Hide QR Code</button>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button class="btn" onclick="logout()" style="background: #dc3545;">Logout</button>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="showTab('messages')">
+                        <span>💬 Messages</span>
+                    </button>
+                    <button class="tab-button" onclick="showTab('history')">
+                        <span>📊 History</span>
+                    </button>
+                    <button class="tab-button" onclick="showTab('bulk')">
+                        <span>🚀 Bulk Send</span>
+                    </button>
+                    <button class="tab-button" onclick="showTab('campaigns')">
+                        <span>📈 Campaigns</span>
+                    </button>
+                    <button class="tab-button" onclick="showTab('reports')">
+                        <span>📋 Reports</span>
+                    </button>
+                    <button class="tab-button" onclick="showTab('settings')">
+                        <span>⚙️ Settings</span>
+                    </button>
+                </div>
+
+                <!-- Messages Tab -->
+                <div id="messagesTab" class="tab-content active">
+                    <div class="send-section">
+                        <h3 style="color: var(--text-primary); font-weight: 600; margin-bottom: 25px;">💬 Send Message</h3>
+                        <div class="input-group">
+                            <label for="selectedSession">Select Session:</label>
+                            <select id="selectedSession">
+                                <option value="">Select a session</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="phoneNumber">Phone Number:</label>
+                            <input type="tel" id="phoneNumber" placeholder="60123456789">
+                        </div>
+                        <div class="input-group">
+                            <label for="messageText">Message:</label>
+                            <textarea id="messageText" rows="4" placeholder="Enter your message here..."></textarea>
+                        </div>
+                        <button class="btn" onclick="sendMessage()" id="sendButton">Send Message</button>
+                        
+                        <!-- Progress Indicator -->
+                        <div id="sendProgress" style="display: none; margin-top: 15px;">
+                            <div class="progress-bar">
+                                <div class="progress-fill"></div>
+                            </div>
+                            <div class="progress-text">Sending message...</div>
+                        </div>
+                        
+                        <!-- Delivery Status -->
+                        <div id="deliveryStatus" style="display: none; margin-top: 15px;">
+                        </div>
+                        
+                        <!-- Terminal-style Message History for Selected Session -->
+                        <div id="sessionMessageHistory" style="margin-top: 30px;">
+                            <h4 style="background: var(--success-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 600; margin-bottom: 15px;">📋 Live Terminal - <span id="currentSessionName">No session selected</span></h4>
+                            <div id="terminalHistory" class="terminal-history">
+                                <div class="terminal-prompt">Select a session to view message history...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="historyTab" class="tab-content">
+                    <h3 style="color: var(--text-primary); font-weight: 600; margin-bottom: 25px;">📊 Message History</h3>
+                    <div class="input-group">
+                        <label for="historySession">Select Session:</label>
+                        <select id="historySession" onchange="loadMessageHistory()">
+                            <option value="">Select a session</option>
+                        </select>
+                    </div>
+                    <div id="messageHistory" class="message-history">
+                        <p style="text-align: center; color: #666;">Select a session to view message history</p>
+                    </div>
+                </div>
+
+                <!-- Bulk Send Tab -->
+                <div id="bulkTab" class="tab-content">
+                    <h3 style="color: var(--text-primary); font-weight: 600; margin-bottom: 25px;">🚀 Bulk Messages</h3>
+                    <div class="input-group">
+                        <label for="bulkSession">Select Session:</label>
+                        <select id="bulkSession">
+                            <option value="">Select a session</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="bulkNumbers">Phone Numbers (one per line):</label>
+                        <textarea id="bulkNumbers" rows="5" placeholder="60123456789&#10;60987654321&#10;60555666777"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="bulkMessage">Message:</label>
+                        <textarea id="bulkMessage" rows="4" placeholder="Enter bulk message..."></textarea>
+                    </div>
+                    <button class="btn" onclick="sendBulkMessage()" id="bulkSendButton">Send Bulk Messages</button>
+                    
+                    <!-- Bulk Progress Indicator -->
+                    <div id="bulkProgress" style="display: none; margin-top: 15px;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="bulkProgressFill"></div>
+                        </div>
+                        <div class="progress-text" id="bulkProgressText">Preparing bulk messages...</div>
+                    </div>
+                    
+                    <!-- Bulk Status -->
+                    <div id="bulkStatus" style="display: none; margin-top: 15px;">
+                    </div>
+                </div>
+
+                <!-- Campaigns Tab -->
+                <div id="campaignsTab" class="tab-content">
+                    <h3 style="color: var(--text-primary); font-weight: 600; margin-bottom: 25px;">📈 Bulk Campaigns</h3>
+
+                    <!-- Campaign Filters -->
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <div class="input-group" style="flex: 1; min-width: 200px;">
+                            <label for="campaignSession">Filter by Session:</label>
+                            <select id="campaignSession" onchange="loadBulkCampaigns()">
+                                <option value="">All sessions</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="flex: 0 0 auto;">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-secondary" onclick="loadBulkCampaigns()" style="height: 42px;">🔄 Refresh</button>
+                        </div>
+                    </div>
+
+                    <!-- Campaigns List -->
+                    <div id="campaignsList">
+                        <p style="text-align: center; color: #666;">Loading campaigns...</p>
+                    </div>
+
+                    <!-- Campaign Details Modal (will be shown when clicking on campaign) -->
+                    <div id="campaignDetailsSection" style="display: none; margin-top: 30px; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; backdrop-filter: blur(10px);">
+                        <h4 style="color: var(--text-primary); margin-bottom: 15px;">📋 Campaign Details</h4>
+                        <div id="campaignDetailsContent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div id="reportsTab" class="tab-content">
+                    <h3 style="color: var(--text-primary); font-weight: 600; margin-bottom: 25px;">📋 Bulk Message Reports</h3>
+
+                    <!-- Report Filters -->
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <div class="input-group" style="flex: 1; min-width: 150px;">
+                            <label for="reportSession">Session:</label>
+                            <select id="reportSession" onchange="loadBulkStats()">
+                                <option value="">All sessions</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="flex: 1; min-width: 120px;">
+                            <label for="reportDays">Period:</label>
+                            <select id="reportDays" onchange="loadBulkStats()">
+                                <option value="7">Last 7 days</option>
+                                <option value="30" selected>Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="365">Last year</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="flex: 0 0 auto;">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-secondary" onclick="loadBulkStats()" style="height: 42px;">📊 Generate Report</button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Summary -->
+                    <div id="bulkStatsContainer">
+                        <p style="text-align: center; color: #666;">Select parameters and click Generate Report</p>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="settingsTab" class="tab-content">
+                    <h3 style="color: var(--text-primary); font-weight: 600; margin-bottom: 25px;">⚙️ Settings</h3>
+
+                    <!-- Password Change Section -->
+                    <div style="background: rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 25px; margin-bottom: 20px; border: 1px solid var(--border-color);">
+                        <h4 style="color: var(--text-primary); margin-bottom: 20px;">🔐 Change Password</h4>
+                        <div class="input-group">
+                            <label for="currentPassword">Current Password:</label>
+                            <input type="password" id="currentPassword" placeholder="Enter current password">
+                        </div>
+                        <div class="input-group">
+                            <label for="newPassword">New Password:</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password">
+                        </div>
+                        <div class="input-group">
+                            <label for="confirmPassword">Confirm New Password:</label>
+                            <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                        </div>
+                        <button class="btn" onclick="changePassword()" id="changePasswordBtn">Change Password</button>
+                        <div id="passwordChangeStatus" style="display: none; margin-top: 15px;"></div>
+                    </div>
+
+                    <!-- System Information -->
+                    <div style="background: rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 25px; border: 1px solid var(--border-color);">
+                        <h4 style="color: var(--text-primary); margin-bottom: 20px;">📊 System Information</h4>
+                        <div id="systemInfo" style="color: var(--text-secondary); line-height: 1.6;">
+                            <p>Loading system information...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alerts"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sound Wave Animation -->
+    <div class="sound-wave">
+        <div class="wave-bar" style="--wave-duration: 0.6s; --wave-delay: 0s; --wave-height: 20px;"></div>
+        <div class="wave-bar" style="--wave-duration: 0.8s; --wave-delay: 0.1s; --wave-height: 25px;"></div>
+        <div class="wave-bar" style="--wave-duration: 0.7s; --wave-delay: 0.2s; --wave-height: 15px;"></div>
+        <div class="wave-bar" style="--wave-duration: 0.9s; --wave-delay: 0.3s; --wave-height: 30px;"></div>
+        <div class="wave-bar" style="--wave-duration: 0.65s; --wave-delay: 0.4s; --wave-height: 18px;"></div>
+        <div class="wave-bar" style="--wave-duration: 0.75s; --wave-delay: 0.5s; --wave-height: 22px;"></div>
+        <div class="wave-bar" style="--wave-duration: 0.85s; --wave-delay: 0.6s; --wave-height: 28px;"></div>
+    </div>
+    
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <script src="js/dashboard.js?v=1.7"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 15;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random positioning
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.setProperty('--particle-duration', (8 + Math.random() * 4) + 's');
+                
+                // Random colors
+                const colors = [
+                    'linear-gradient(45deg, #6c5ce7, #a29bfe)',
+                    'linear-gradient(45deg, #fd79a8, #e84393)',
+                    'linear-gradient(45deg, #00cec9, #55efc4)',
+                    'linear-gradient(45deg, #74b9ff, #0984e3)',
+                    'linear-gradient(45deg, #fdcb6e, #f39c12)'
+                ];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Initialize particles when page loads
+        document.addEventListener('DOMContentLoaded', createParticles);
+        
+        // Add music-type reactive effects to buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn')) {
+                e.target.style.animation = 'none';
+                setTimeout(() => {
+                    e.target.style.animation = '';
+                    e.target.classList.add('glow');
+                    setTimeout(() => {
+                        e.target.classList.remove('glow');
+                    }, 2000);
+                }, 10);
+            }
+        });
+        
+        // Dynamic lighting controller
+        let lightingAngle = 0;
+        setInterval(() => {
+            lightingAngle += 0.5;
+            document.documentElement.style.setProperty('--lighting-rotation', lightingAngle + 'deg');
+        }, 100);
+    </script>
+</body>
+</html>

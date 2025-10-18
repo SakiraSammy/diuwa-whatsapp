@@ -1,0 +1,63 @@
+{
+  "name": "whatsapp-bulk-api",
+  "version": "1.0.0",
+  "description": "WhatsApp bulk messaging API using Chromium",
+  "main": "src/server.js",
+  "bin": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "pkg . --output ./bin/whatsapp-bulk-api",
+    "build:linux": "pkg . --targets node18-linux-x64 --output ./bin/whatsapp-bulk-api-linux",
+    "build:windows": "pkg . --targets node18-win-x64 --output ./bin/whatsapp-bulk-api-win.exe",
+    "build:macos": "pkg . --targets node18-macos-x64 --output ./bin/whatsapp-bulk-api-macos",
+    "build:all": "npm run build:linux && npm run build:windows && npm run build:macos",
+    "pack": "npm run build:all && cd bin && tar -czf whatsapp-bulk-api-binaries.tar.gz whatsapp-bulk-api-*"
+  },
+  "keywords": [
+    "whatsapp",
+    "bulk",
+    "messaging",
+    "api",
+    "puppeteer",
+    "chromium"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "bull": "^4.12.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "esm": "^3.2.25",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "jsonwebtoken": "^9.0.2",
+    "node-fetch": "^3.3.2",
+    "puppeteer": "^21.5.2",
+    "qrcode": "^1.5.3",
+    "redis": "^4.6.10",
+    "sqlite3": "^5.1.7",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "pkg": "^5.8.1"
+  },
+  "pkg": {
+    "scripts": "src/**/*.js",
+    "assets": [
+      "public/**/*",
+      "node_modules/sqlite3/**/*",
+      "node_modules/puppeteer/**/*"
+    ],
+    "targets": [
+      "node18-linux-x64",
+      "node18-win-x64",
+      "node18-macos-x64"
+    ],
+    "outputPath": "bin"
+  }
+}
